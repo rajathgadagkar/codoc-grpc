@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package codoc;
+
+service DocumentService {
+  // Creates a new document with a unique name and initial content.
+  rpc CreateDocument(CreateDocumentRequest) returns (CreateDocumentResponse);
+
+  // Returns the current contents and version of a document.
+  rpc GetDocument(GetDocumentRequest) returns (GetDocumentResponse);
+
+  // Inserts text at a specified character position in an existing document.
+  rpc EditDocument(EditDocumentRequest) returns (EditDocumentResponse);
+
+  // Subscribes to live document modifications via gRPC server-streaming.
+  rpc SubscribeToUpdates(UpdateRequest) returns (stream DocumentUpdate);
+
+  // Lists all available document names on the server.
+  rpc ListDocuments(ListDocumentsRequest) returns (ListDocumentsResponse);
+}
+
+message CreateDocumentRequest {
+  string name = 1;
+  string initial_content = 2;
+}
+
+message CreateDocumentResponse {
+  bool success = 1;
+  string message = 2;
+  int64 version = 3;
+}
+
+message GetDocumentRequest {
+  string name = 1;
+}
+
+message GetDocumentResponse {
+  string name = 1;
+  string content = 2;
+  int64 version = 3;
+}
+
+message EditDocumentRequest {
+  string name = 1;
+  int32 position = 2;
+  string text = 3;
+  string editor_id = 4;
+}
+
+message EditDocumentResponse {
+  bool success = 1;
+  string content = 2;
+  int64 version = 3;
+  string message = 4;
+}
+
+message UpdateRequest {
+  string name = 1;
+  string client_id = 2;
+}
+
+message DocumentUpdate {
+  string name = 1;
+  string content = 2;
+  int64 version = 3;
+  string editor_id = 4;
+  int64 timestamp_ms = 5;
+}
+
+message ListDocumentsRequest {}
+
+message ListDocumentsResponse {
+  repeated string names = 1;
+}
